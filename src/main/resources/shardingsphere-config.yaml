@@ -1,0 +1,45 @@
+# ShardingSphere 数据源和分片配置
+dataSources:
+  ds0:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://localhost:3306/sharding_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: root123456
+
+rules:
+  - !SHARDING
+    tables:
+      # 用户表分片配置
+      user:
+        # 实际数据节点：ds0.user_0, ds0.user_1
+        actualDataNodes: ds0.user_$->{0..1}
+        # 表分片策略
+        tableStrategy:
+          standard:
+            # 分片列
+            shardingColumn: user_id
+            # 分片算法名称
+            shardingAlgorithmName: user-inline
+        # 主键生成策略
+        keyGenerateStrategy:
+          column: user_id
+          keyGeneratorName: snowflake
+    
+    # 分片算法配置
+    shardingAlgorithms:
+      user-inline:
+        type: INLINE
+        props:
+          # 分片算法表达式：根据 user_id 取模
+          algorithm-expression: user_$->{user_id % 2}
+    
+    # 主键生成算法
+    keyGenerators:
+      snowflake:
+        type: SNOWFLAKE
+
+# 属性配置
+props:
+  # 显示 SQL
+  sql-show: true

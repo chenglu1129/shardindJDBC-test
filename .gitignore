@@ -1,0 +1,30 @@
+# 忽略 Maven 构建目录
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# 忽略 IDE 配置文件
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# 忽略日志文件
+*.log
+logs/
+
+# 忽略临时文件
+*.tmp
+*.bak
+*.swp
+*~
+
+# 忽略操作系统文件
+.DS_Store
+Thumbs.db
+
+# 忽略 Docker 数据卷
+mysql-data/

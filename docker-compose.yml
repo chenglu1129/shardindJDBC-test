@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sharding-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: sharding_db
+      MYSQL_USER: sharding_user
+      MYSQL_PASSWORD: sharding123
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      # 挂载初始化脚本
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # 数据持久化
+      - mysql-data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sharding-network
+
+volumes:
+  mysql-data:
+    driver: local
+
+networks:
+  sharding-network:
+    driver: bridge
